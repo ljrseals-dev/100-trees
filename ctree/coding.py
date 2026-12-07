@@ -19,7 +19,12 @@ class CodingTask:
         low = text.lower()
         if any(f.lower() in low for f in self.forbidden_contains):
             return False
-        return all(e.lower() in low for e in self.expected_contains)
+        # A required call such as "range(" must not match the suffix of
+        # the function name "parse_range(".
+        return all(
+            re.search(r"(?<![a-z0-9_])" + re.escape(expected.lower()), low) is not None
+            for expected in self.expected_contains
+        )
 
 _CODE_BLOCK = re.compile(r"```(?:python|py)?\n(.*?)```", re.DOTALL)
 
