@@ -9,7 +9,7 @@ description = "Route tasks across coding tools; benchmark and compare them with 
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-dependencies = []
+dependencies = ["tomli>=2; python_version < '3.11'"]
 
 [project.optional-dependencies]
 http = ["httpx>=0.25"]
