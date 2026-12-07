@@ -128,7 +128,7 @@ def default_portfolio() -> dict[str, Tool]:
                       cost_in=2.0, cost_out=8.0, latency_ms=850, max_ctx=200000),
         "oss-moe": Tool("oss-moe", code=0.58, research=0.42,
                         artifacts=0.48, image_gen=0.05,
-                        cost_in=0.0, cost_out=0.0, latency_ms=500, max_ctx=32768),
+                        cost_in=0.10, cost_out=0.20, latency_ms=500, max_ctx=32768),
     }
 
 
@@ -283,7 +283,7 @@ def bandwidth_model(spec: ModelSpec, ctx: int, *, bw_ram_gbs: float = 80.0,
     weights = spec.active_params_b * spec.dtype_bytes
     kv_in_vram = kv_gb <= vram_gb
     kv_bw = bw_vram_gbs if kv_in_vram else bw_ram_gbs
-    weight_time = weights / bw_vram_gbs
+    weights_fit_in_vram = spec.total_params_b * spec.dtype_bytes <= vram_gb\n    weight_bw = bw_vram_gbs if weights_fit_in_vram else bw_ram_gbs\n    weight_time = weights / weight_bw
     kv_time = kv_gb / kv_bw
     seconds_per_token = max(weight_time, kv_time) if overlap else weight_time + kv_time
     tok_s = 1.0 / seconds_per_token
