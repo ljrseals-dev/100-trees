@@ -39,7 +39,7 @@ class MockClient:
             ans = tail.split()[0].strip(". ")
         elif "Who is the oldest?" in prompt and "older than" in prompt:
             edges = _re.findall(
-                r"\\b([A-Z][a-z]+)\\s+is older than\\s+([A-Z][a-z]+)\\b",
+                r"\b([A-Z][a-z]+)\s+is older than\s+([A-Z][a-z]+)\b",
                 prompt,
             )
             has_incoming = {younger for _, younger in edges}
