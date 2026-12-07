@@ -1,0 +1,11 @@
+# ctree example config. Copy to ctree.toml and edit.
+# NOTE: this is a placeholder; match the schema your core.py expects.
+
+[models.oss-moe-30b]
+total_params_b = 30
+active_params_b = 3
+layers = 48
+kv_heads = 4
+head_dim = 128
+dtype_bytes = 2
+attn = "gqa"
