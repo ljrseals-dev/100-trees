@@ -120,7 +120,7 @@ def default_portfolio() -> dict[str, Tool]:
         "claude-code": Tool("claude-code", code=1.00, research=0.72,
                             artifacts=0.78, image_gen=0.05,
                             cost_in=3.0, cost_out=15.0, latency_ms=900, max_ctx=200000),
-        "codex": Tool("codex", code=0.90, research=0.72,
+        "codex": Tool("codex", code=0.55, research=0.72,
                       artifacts=0.92, image_gen=0.90,
                       cost_in=2.0, cost_out=8.0, latency_ms=850, max_ctx=200000),
         "oss-moe": Tool("oss-moe", code=0.58, research=0.42,
