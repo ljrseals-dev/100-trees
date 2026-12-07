@@ -127,16 +127,17 @@ docs/              design and evaluation notes
 
 ## Implementation status
 
-This repository is under active development. At the time of this README revision,
-`ctree/core.py` and `ctree/review.py` contain interface-level placeholder
-implementations. Their routing, bandwidth-model, and end-to-end review behavior
-must not be treated as complete until those implementations and their tests are
-finished.
+The routing and bandwidth core and the independent review workflow now have
+implementations in `ctree/core.py` and `ctree/review.py`. The core includes
+keyword-based task classification, capability-weighted routing, optional learned
+multipliers, TOML configuration, KV-cache sizing, and a simplified decode
+bandwidth estimate. The review workflow includes structured finding parsing,
+same-file/near-line reconciliation, and an opt-in, time-limited reviewer-test
+subprocess.
 
-The existing tests describe expected behavior for these modules and their
-dependents. The project has not yet been independently verified end to end in this
-working session. Test results must be reported from an actual run; a test file
-being present is not evidence that it passes.
+These implementations are newly written and still require CI verification.
+A test file being present is not evidence that it passes; consult the pull request
+checks before treating the branch as validated.
 
 ## Safety and interpretation
 
@@ -163,8 +164,12 @@ being present is not evidence that it passes.
   independent samples.
 - Statistical summaries are only as representative as the paired task set and
   experimental controls.
-- The routing and bandwidth core and the end-to-end review workflow are currently
-  identified as implementation gaps; see **Implementation status**.
+- Routing is heuristic and only as useful as the configured capability scores.
+- The bandwidth model is a deliberately simplified estimate; it does not model
+  batching, multiple concurrent sequences, quantization-specific cache formats,
+  or device-specific kernel behavior.
+- Reviewer consensus can miss defects or agree on false positives. Review output
+  is advisory and must be checked by a human.
 
 ## License
 
