@@ -1,5 +1,5 @@
 # ctree example config. Copy to ctree.toml and edit.
-# NOTE: this is a placeholder; match the schema your core.py expects.
+# Capability scores are local routing preferences, not benchmark claims.
 
 [models.oss-moe-30b]
 total_params_b = 30
@@ -9,3 +9,35 @@ kv_heads = 4
 head_dim = 128
 dtype_bytes = 2
 attn = "gqa"
+window = 4096
+mla_factor = 0.125
+
+[tools.claude-code]
+code = 1.0
+research = 0.72
+artifacts = 0.78
+image_gen = 0.05
+cost_in = 3.0
+cost_out = 15.0
+latency_ms = 900
+max_ctx = 200000
+
+[tools.codex]
+code = 0.55
+research = 0.72
+artifacts = 0.92
+image_gen = 0.90
+cost_in = 2.0
+cost_out = 8.0
+latency_ms = 850
+max_ctx = 200000
+
+[tools.oss-moe]
+code = 0.58
+research = 0.42
+artifacts = 0.48
+image_gen = 0.05
+cost_in = 0.0
+cost_out = 0.0
+latency_ms = 500
+max_ctx = 32768
