@@ -38,13 +38,12 @@ class MockClient:
             tail = prompt.split("SECRET CODE:")[1]
             ans = tail.split()[0].strip(". ")
         elif "Who is the oldest?" in prompt and "older than" in prompt:
-            edges = []
-            for line in prompt.split("."):
-                if "older than" in line:
-                    a, b = line.split("older than")
-                    edges.append((a.strip().split()[-1], b.strip().split()[0]))
-            has_incoming = {b for _, b in edges}
-            roots = [a for a, _ in edges if a not in has_incoming]
+            edges = _re.findall(
+                r"\b([A-Z][a-z]+)\s+is older than\s+([A-Z][a-z]+)\b",
+                prompt,
+            )
+            has_incoming = {younger for _, younger in edges}
+            roots = [older for older, _ in edges if older not in has_incoming]
             ans = roots[0] if roots else "unknown"
         elif "Rename" in prompt and "->" in prompt:
             old, new = prompt.split("Rename")[1].split("->")

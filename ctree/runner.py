@@ -48,7 +48,7 @@ class HTTPRunner:
                       latency_ms=comp.latency_ms, meta={"role": role})
 
 _IMG_KW = re.compile(
-    r"\b(image|asset|sprite|icon|mockup|illustration|logo|banner|texture|diagram)\b", re.I)
+    r"\b(images?|assets?|sprites?|icons?|mockups?|illustrations?|logos?|banners?|textures?|diagrams?)\b", re.I)
 
 @dataclass
 class JointResult:

@@ -175,7 +175,7 @@ def build_report(suite: str, trials: dict[str, list[TrialResult]],
                  windows: list[int], k_values: list[int] = (1, 3, 5)) -> ComparisonReport:
     summaries = {n: summarize_tool(n, ts, list(k_values)) for n, ts in trials.items()}
     pairs = [compare_pair(a, b, trials[a], trials[b])
-             for a, b in combinations(sorted(trials), 2)]
+             for a, b in combinations(trials, 2)]
 
     bt: dict[str, float] = {}
     if len(trials) >= 2:
