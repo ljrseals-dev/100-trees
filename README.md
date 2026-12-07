@@ -1,98 +1,171 @@
 # ctree
 
-Route tasks across coding tools (Claude Code, Codex, a local MoE model) and
-benchmark them against each other with paired statistics.
+**ctree** routes coding and mixed-media tasks across configured tools, runs benchmark
+suites, and compares tool performance using paired statistical methods. It also
+includes a hardware-aware model for estimating transformer KV-cache memory and
+bandwidth limits.
 
-> **Status: early.** `core.py` (routing and bandwidth model) and `review.py`
-> are placeholder stubs in this snapshot. See [Status](#status).
+The package is an early-stage research and engineering tool. Results are estimates
+or benchmark observations, not guarantees of model quality or production capacity.
 
-## What it does
+## Capabilities
 
-| command | purpose |
-|---|---|
-| `route` / `run` | pick a tool (or a split across two) for a task and execute it |
-| `eval` / `compare` / `sweep` | KV-cache and bandwidth model: tokens/s ceiling by context length and attention type |
-| `profile` | fit RAM/VRAM bandwidth from an observed trace |
-| `snapshot` | save and diff eval results as a regression guard |
-| `bench` / `probe` | needle, multihop, refactor and faithfulness probes against a backend |
-| `compare-models` | paired head-to-head of 2-3 tools on a coding suite (McNemar, bootstrap, Bradley-Terry, Pareto) |
-| `review` | author plus independent reviewers, reconciled by agreement |
-| `review-bench` | seeded-bug eval: does N-model review beat one reviewer, per dollar? |
-| `learn` | fit per-tool, per-feature multipliers from an outcome log |
-| `report` | markdown report combining the above |
+| Area | Commands / modules | Purpose |
+|---|---|---|
+| Task routing | `route`, `run`, `ctree.core`, `ctree.runner` | Classify a task, select a primary tool, and optionally split image and code work |
+| Hardware estimates | `eval`, `compare`, `profile`, `sweep` | Estimate KV-cache size and bandwidth-limited token throughput across contexts and hardware |
+| Regression tracking | `snapshot` | Save evaluation results and compare later runs |
+| Backend probes | `bench`, `probe` | Run needle, multihop, refactor, and faithfulness probes |
+| Paired comparisons | `compare-models` | Compare two or three tools on a coding suite using paired statistics |
+| Review experiments | `review`, `review-bench` | Collect independent code-review findings and evaluate reviewer ensembles |
+| Outcome learning | `learn` | Fit per-tool, per-feature multipliers from a local outcome log |
+| Reporting | `report` | Combine evaluation, benchmark, sweep, and learned-routing results |
+
+## Requirements
+
+- Python 3.10 or newer
+- No mandatory runtime dependencies for the core package
+- `httpx` for HTTP-compatible model backends
+- `pytest` for the test suite
 
 ## Install
 
-```bash
-git clone https://github.com/<you>/ctree && cd ctree
-pip install -e ".[dev]"
-pytest -q
-```
-
-Python 3.10+. The core has no dependencies; `httpx` is needed only for HTTP backends.
-
-## Quick start (mock backends, no network)
+Clone the repository and install the development extras:
 
 ```bash
-ctree compare-models --tool good=mock:perfect --tool bad=mock:broken --windows 1024 --runs 3
-ctree review-bench --tool claude-code=mock:0.9:0.3 --tool codex=mock:0.7:0.3 \
-                   --tool oss-moe=mock:0.5:0.3 --runs 20
+git clone https://github.com/ljrseals-dev/100-trees.git
+cd 100-trees
+python -m pip install -e ".[dev]"
 ```
 
-Real backends: pass any OpenAI-compatible `/v1/chat/completions` URL
-(vLLM, llama.cpp server, Ollama):
+For HTTP backends without the test tools:
 
 ```bash
-ctree compare-models --tool a=http://localhost:8001 --tool b=http://localhost:8002 \
-                     --model a=model-a --model b=model-b --runs 1
+python -m pip install -e ".[http]"
 ```
 
-## Layout
+## Quick start
 
+The mock backend keeps the first run local and does not require model credentials:
+
+```bash
+ctree route "refactor this Python package and add tests"
+ctree compare-models \
+  --tool good=mock:perfect \
+  --tool bad=mock:broken \
+  --windows 1024 \
+  --runs 3
+ctree review-bench \
+  --tool claude-code=mock:0.9:0.3 \
+  --tool codex=mock:0.7:0.3 \
+  --tool oss-moe=mock:0.5:0.3 \
+  --runs 20
 ```
+
+An OpenAI-compatible chat-completions endpoint can be used for HTTP-backed
+experiments (for example, a locally hosted vLLM, llama.cpp server, or Ollama
+endpoint):
+
+```bash
+ctree compare-models \
+  --tool local-a=http://localhost:8001 \
+  --tool local-b=http://localhost:8002 \
+  --model local-a=model-a \
+  --model local-b=model-b \
+  --runs 1
+```
+
+Use only endpoints and credentials you control. Do not put API keys in source
+control or command histories.
+
+## Commands
+
+Run `ctree --help` for the full command list and `ctree <command> --help` for
+command-specific options.
+
+| Command | Description |
+|---|---|
+| `route` | Classify a task and show the selected route |
+| `run` | Execute a task through the configured runner |
+| `eval` | Estimate throughput for one model specification |
+| `compare` | Compare GQA, MQA, MLA, and sliding-window attention variants |
+| `profile` | Fit RAM and VRAM bandwidth values to an observed trace |
+| `sweep` | Evaluate specification and hardware combinations |
+| `snapshot` | Save an evaluation snapshot or diff it against a later run |
+| `bench` | Run registered backend probes |
+| `probe` | List or load probe plugins |
+| `compare-models` | Run paired coding-task comparisons |
+| `review` | Run an author/reviewer/reconciliation workflow |
+| `review-bench` | Evaluate seeded-bug reviewer performance |
+| `learn` | Fit routing multipliers from recorded outcomes |
+| `report` | Write a Markdown report |
+| `portfolio` | Display the configured tool portfolio |
+| `config` | Write an example TOML configuration |
+
+## Repository layout
+
+```text
 ctree/
-  stats.py        Wilson, exact McNemar, paired bootstrap, pass@k, Bradley-Terry, Pareto
-  coding.py       coding task bank, structural and execution grading
-  comparison.py   paired multi-tool comparison and markdown report
-  bench.py        mock and HTTP clients, probe runner
-  probes.py       probe registry and plugin loading
-  learn.py        outcome log to Beta-smoothed multipliers
-  runner.py       runners and split-route orchestration
-  profile.py      bandwidth fitting
-  sweep.py        spec x hardware grid
-  snapshot.py     eval snapshots and diffs
-  report.py       markdown report builder
-  reviewbench.py  seeded-bug review evaluation
-  cli.py          command line entry point
-  core.py         STUB: routing and bandwidth model
-  review.py       STUB: review and reconcile
-tests/            one file per module
-docs/review-bench.md
+  core.py          task classification, routing, KV-cache and bandwidth model
+  runner.py        mock/HTTP runners and split-route orchestration
+  cli.py           command-line interface
+  bench.py         backend clients and probe execution
+  probes.py        probe registry and plugin loading
+  coding.py        coding task bank and grading
+  comparison.py    paired tool comparisons and statistical reports
+  stats.py         statistical primitives
+  profile.py       bandwidth fitting
+  sweep.py         model/hardware parameter sweep
+  snapshot.py      evaluation snapshot storage and diff
+  review.py        finding parsing, reconciliation, and review workflow
+  reviewbench.py   seeded-bug review evaluation
+  learn.py         outcome-log fitting
+  report.py        Markdown report builder
+tests/             module-level tests
+docs/              design and evaluation notes
 ```
 
-## Status
+## Implementation status
 
-- `core.py` and `review.py` are stubs that declare the names the rest of the package
-  imports. Replace them with the real implementations. Tests that need real routing
-  or bandwidth logic (`test_core`, `test_profile`, `test_sweep`, `test_runner`,
-  `test_snapshot`, parts of `test_cli`) will fail until you do.
-- The package was assembled from pasted source and has **not been run end to end**.
-  Run `pytest -q` and fix anything that surfaces.
+This repository is under active development. At the time of this README revision,
+`ctree/core.py` and `ctree/review.py` contain interface-level placeholder
+implementations. Their routing, bandwidth-model, and end-to-end review behavior
+must not be treated as complete until those implementations and their tests are
+finished.
 
-## Safety notes
+The existing tests describe expected behavior for these modules and their
+dependents. The project has not yet been independently verified end to end in this
+working session. Test results must be reported from an actual run; a test file
+being present is not evidence that it passes.
 
-- `compare-models --grade exec` and `review --exec` run model-generated code in a
-  subprocess with a timeout. That is not a sandbox. Use trusted tasks or run it in a container.
-- `ctree` writes no telemetry. Outcome logs are local files you create.
+## Safety and interpretation
 
-## Known limits
+- `compare-models --grade exec` and `review --exec` can execute model-generated
+  code or reviewer-supplied test commands in subprocesses. A timeout is not a
+  security sandbox. Use disposable, isolated environments for untrusted code.
+- HTTP backends can send task prompts and source code to the configured endpoint.
+  Review the endpoint's data-handling policy before sending private material.
+- ctree does not provide a secure execution sandbox, guarantee model correctness,
+  or make routing decisions authoritative.
+- KV-cache and bandwidth outputs are simplified estimates. Actual throughput also
+  depends on kernels, batching, quantization, cache layout, scheduler behavior,
+  and hardware utilization.
+- Benchmark outcomes depend on the task set, grader, model versions, prompts,
+  sampling settings, and run count. Report these conditions alongside results.
+- ctree does not send telemetry. Outcome logs and snapshots are local files
+  explicitly supplied or created by the operator.
 
-- `review-bench` uses 13 hand-seeded bugs and 4 clean snippets. Treat results as a harness
-  check and a relative signal, not a benchmark. Add cases from bugs you have shipped.
-- Real models at temperature 0 repeat themselves, so `--runs > 1` adds no information.
-- `mcnemar_exact` uses exact integers; very large discordant counts (n above roughly 1000)
-  can overflow the float division.
+## Known limitations
+
+- `review-bench` uses a small seeded set of bugs and clean snippets. Treat it as
+  a harness check and comparative signal, not a representative benchmark.
+- Repeated deterministic model calls at temperature zero do not provide
+  independent samples.
+- Statistical summaries are only as representative as the paired task set and
+  experimental controls.
+- The routing and bandwidth core and the end-to-end review workflow are currently
+  identified as implementation gaps; see **Implementation status**.
 
 ## License
 
-MIT
+MIT. See [LICENSE](LICENSE).
